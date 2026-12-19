@@ -1,0 +1,31 @@
+name: finance-tracker
+
+services:
+  # The app, in the browser.
+  app:
+    build:
+      context: .
+      target: desktop
+    init: true
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ:-America/Sao_Paulo}
+    ports:
+      - "127.0.0.1:${PORT:-6081}:6080"
+    volumes:
+      - data:/data
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  # Builds the package for Android and puts it in the folder "out".
+  apk:
+    build:
+      context: .
+      target: apk
+    profiles: [android]
+    network_mode: none
+    volumes:
+      - ./out:/out
+
+volumes:
+  data:
