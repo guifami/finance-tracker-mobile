@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Each system builds what it can. Linux builds the plain target, which shows the app in a window of the
+    computer, or only Android with "-p:Phone=true".
+  -->
+  <PropertyGroup>
+    <TargetFramework />
+    <IsLinux>$([MSBuild]::IsOSPlatform('linux'))</IsLinux>
+    <IsMac>$([MSBuild]::IsOSPlatform('osx'))</IsMac>
+    <IsWindows>$([MSBuild]::IsOSPlatform('windows'))</IsWindows>
+    <TargetFrameworks Condition="$(IsLinux) And '$(Phone)' != 'true'">net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="$(IsLinux) And '$(Phone)' == 'true'">net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$(IsMac)">net10.0-android;net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$(IsWindows)">net10.0-android;net10.0-windows10.0.19041.0</TargetFrameworks>
+    <IsDesktopLinux>$(IsLinux)</IsDesktopLinux>
+    <IsDesktopLinux Condition="'$(Phone)' == 'true'">false</IsDesktopLinux>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <SingleProject>true</SingleProject>
+    <!-- On Linux, OpenMaui does this part. -->
+    <UseMaui Condition="!$(IsDesktopLinux)">true</UseMaui>
+    <MauiXamlInflator>SourceGen</MauiXamlInflator>
+    <ApplicationTitle>Controle Financeiro</ApplicationTitle>
+    <!-- Cannot change: an update with another name would be another app, without the data of the person. -->
+    <ApplicationId>br.com.appcontrolefinanceiro.controlefinanceiro</ApplicationId>
+    <ApplicationDisplayVersion>2.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <SupportedOSPlatformVersion>24.0</SupportedOSPlatformVersion>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+    <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#000000" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#000000" BaseSize="193,180" />
+    <MauiFont Include="Resources\Fonts\*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="OpenMaui.Hosting" />
+    <PackageReference Include="OpenMaui.Controls.Linux" Condition="$(IsDesktopLinux)" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FinanceTracker.Core\FinanceTracker.Core.csproj" />
+  </ItemGroup>
+</Project>

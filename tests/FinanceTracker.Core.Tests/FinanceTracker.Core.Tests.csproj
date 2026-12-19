@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- "dotnet test" fails below 100% in the project that has the rules and the behavior of the screens. -->
+    <TestingPlatformCommandLineArguments>--coverlet --coverlet-include [FinanceTracker.Core]* --coverlet-exclude-by-attribute GeneratedCodeAttribute --coverlet-threshold 100 --coverlet-threshold-type line,branch,method --coverlet-threshold-stat Total</TestingPlatformCommandLineArguments>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.MTP" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\FinanceTracker.Core\FinanceTracker.Core.csproj" />
+  </ItemGroup>
+</Project>

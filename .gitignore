@@ -1,0 +1,11 @@
+bin/
+obj/
+artifacts/
+out/
+.env
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+TestResults/

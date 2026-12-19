@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    x:Class="FinanceTracker.App.Pages.TransactionListPage"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:pages="clr-namespace:FinanceTracker.App.Pages"
+    xmlns:screens="clr-namespace:FinanceTracker.Core.Screens;assembly=FinanceTracker.Core"
+    x:Name="Page"
+    x:DataType="screens:TransactionListViewModel">
+    <Grid RowDefinitions="*,Auto">
+        <CollectionView ItemsSource="{Binding Items}">
+            <CollectionView.EmptyView>
+                <VerticalStackLayout Padding="40" Spacing="8" VerticalOptions="Center">
+                    <Label FontFamily="Semibold" FontSize="20" HorizontalTextAlignment="Center" Text="Nada por aqui ainda" />
+                    <Label
+                        HorizontalTextAlignment="Center"
+                        Text="Toque no + para anotar a primeira receita ou despesa."
+                        TextColor="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="screens:TransactionItem">
+                    <Grid Padding="20,12" ColumnDefinitions="48,*,Auto" ColumnSpacing="14">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer
+                                Command="{Binding Source={x:Reference Page}, x:DataType=pages:TransactionListPage, Path=ViewModel.EditCommand}"
+                                CommandParameter="{Binding .}" />
+                        </Grid.GestureRecognizers>
+                        <Border
+                            BackgroundColor="{Binding Color}"
+                            HeightRequest="48"
+                            SemanticProperties.Description="{Binding Name, StringFormat='Excluir {0}'}"
+                            StrokeShape="RoundRectangle 24"
+                            StrokeThickness="0"
+                            WidthRequest="48">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer
+                                    Command="{Binding Source={x:Reference Page}, x:DataType=pages:TransactionListPage, Path=ViewModel.DeleteCommand}"
+                                    CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Label
+                                FontFamily="Semibold"
+                                FontSize="18"
+                                HorizontalOptions="Center"
+                                Text="{Binding Initial}"
+                                VerticalOptions="Center" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label FontSize="16" LineBreakMode="TailTruncation" Text="{Binding Name}" />
+                            <Label FontSize="13" Text="{Binding Date}" TextColor="{StaticResource Muted}" />
+                        </VerticalStackLayout>
+                        <Label
+                            Grid.Column="2"
+                            FontFamily="Semibold"
+                            FontSize="16"
+                            Text="{Binding Value}"
+                            TextColor="{StaticResource Expense}"
+                            VerticalOptions="Center">
+                            <Label.Triggers>
+                                <DataTrigger Binding="{Binding IsIncome}" TargetType="Label" Value="True">
+                                    <Setter Property="TextColor" Value="{StaticResource Income}" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </Grid>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Border
+            Grid.Row="1"
+            Margin="12"
+            Padding="24,20"
+            BackgroundColor="{StaticResource Ink}"
+            StrokeShape="RoundRectangle 30"
+            StrokeThickness="0">
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,24,Auto,Auto">
+                <Label Style="{StaticResource FieldNameOnInk}" Text="Saldo" />
+                <Label
+                    Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    FontSize="32"
+                    Style="{StaticResource OnInk}"
+                    Text="{Binding Balance}" />
+                <Button
+                    Grid.RowSpan="2"
+                    Grid.Column="1"
+                    Padding="0,0,0,4"
+                    Command="{Binding AddCommand}"
+                    CornerRadius="28"
+                    FontSize="30"
+                    HeightRequest="56"
+                    HorizontalOptions="End"
+                    SemanticProperties.Description="Anotar receita ou despesa"
+                    Text="+"
+                    VerticalOptions="Center"
+                    WidthRequest="56" />
+                <Label Grid.Row="3" Style="{StaticResource FieldNameOnInk}" Text="Receitas" />
+                <Label Grid.Row="4" Style="{StaticResource OnInk}" Text="{Binding Income}" />
+                <Label Grid.Row="3" Grid.Column="1" Style="{StaticResource FieldNameOnInk}" Text="Despesas" />
+                <Label Grid.Row="4" Grid.Column="1" Style="{StaticResource OnInk}" Text="{Binding Expense}" />
+            </Grid>
+        </Border>
+    </Grid>
+</ContentPage>
